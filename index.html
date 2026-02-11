@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cinnabon Galerias</title>
+    <style>
+        /* --- VARIABLES DE COLOR --- */
+        :root {
+            --azul-oscuro: #1B3B5A; 
+            --azul-claro: #E6F0F9; 
+            --cafe-principal: #6F4E37;
+            --cafe-claro: #A67B5B;
+            --blanco: #FFFFFF;
+            --texto: #333333;
+        }
+
+        /* --- ESTILOS GENERALES --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--azul-claro);
+            color: var(--texto);
+        }
+
+        /* --- HEADER --- */
+        header {
+            background-color: var(--azul-oscuro);
+            color: var(--blanco);
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 5px;
+        }
+
+        header p {
+            color: #ccc;
+            font-style: italic;
+        }
+
+        /* --- (Filtros de Menú) --- */
+        .menu-nav {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            padding: 20px;
+            background-color: var(--blanco);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .filter-btn {
+            background-color: transparent;
+            border: 2px solid var(--cafe-principal);
+            color: var(--cafe-principal);
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            background-color: var(--cafe-principal);
+            color: var(--blanco);
+        }
+
+        /* --- CONTENEDOR DEL MENÚ --- */
+        .menu-container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+            padding-bottom: 100px; /* Espacio para el carrito */
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        /* --- TARJETA DE PRODUCTO --- */
+        .card {
+            background: var(--blanco);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+            border-top: 5px solid var(--azul-oscuro);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-img {
+            height: 180px;
+            background-color: #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            font-size: 3rem;
+        }
+
+        /* Usamos un placeholder de imagen si no hay real */
+        .card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        .card-title {
+            color: var(--azul-oscuro);
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+
+        .card-desc {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 15px;
+            height: 40px; /* Altura fija para alineación */
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+        }
+
+        .price {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--cafe-principal);
+        }
+
+        .add-btn {
+            background-color: var(--azul-oscuro);
+            color: var(--blanco);
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .add-btn:hover {
+            background-color: var(--cafe-principal);
+        }
+
+        /* --- CARRITO FLOTANTE --- */
+        .cart-overlay {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: var(--blanco);
+            border: 2px solid var(--cafe-principal);
+            border-radius: 10px;
+            width: 350px;
+            max-width: 90vw;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .cart-header {
+            background-color: var(--cafe-principal);
+            color: var(--blanco);
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .cart-items {
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 10px;
+            background: #fff;
+            display: none; /* Oculto por defecto */
+        }
+
+        .cart-items.open {
+            display: block;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid #eee;
+            padding: 10px 0;
+            font-size: 0.9rem;
+        }
+
+        .cart-total {
+            padding: 15px;
+            background-color: #f9f9f9;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .checkout-btn {
+            background-color: var(--azul-oscuro);
+            color: var(--blanco);
+            border: none;
+            padding: 10px;
+            width: 100%;
+            margin-top: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        
+        .checkout-btn:hover {
+            background-color: #122b44;
+        }
+
+        .delete-item {
+            color: red;
+            cursor: pointer;
+            margin-left: 20px;
+            font-weight: bold;
+        }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Cinnacon</h1>
+        <p>Sabores auténticos, momentos inolvidables</p>
+    </header>
+
+    <nav class="menu-nav">
+        <button class="filter-btn active" onclick="filterMenu('todos')">Todos</button>
+        <button class="filter-btn" onclick="filterMenu('salados')">🍽️ Salados</button>
+        <button class="filter-btn" onclick="filterMenu('dulces')">🍰 Dulces</button>
+        <button class="filter-btn" onclick="filterMenu('bebidas')">☕ Bebidas</button>
+    </nav>
+
+    <main class="menu-container" id="menu-grid">
+        </main>
+
+    <aside class="cart-overlay">
+        <div class="cart-header" onclick="toggleCart()">
+            <h3>🛒 Mi Orden <span id="cart-count">(0)</span></h3>
+            <span>▲</span>
+        </div>
+        <div class="cart-items" id="cart-items-container">
+            <p style="text-align:center; color:#888;">El carrito está vacío</p>
+        </div>
+        <div class="cart-total">
+            <span>Total:</span>
+            <span id="total-price">$0.00</span>
+        </div>
+        <div style="padding: 10px;">
+            <button class="checkout-btn" onclick="checkout()">Confirmar Pedido</button>
+        </div>
+    </aside>
+
+    <script>
+        // --- BASE DE DATOS DE PRODUCTOS ---
+        // Aquí se editan los precios, nombres y descripciones.
+        const productos = [
+            // Salados
+            { id: 1, nombre: "Classic Roll", precio: 95, categoria: "salados", desc: "Roll Clasico", img: "🍞" },
+            { id: 2, nombre: "Caramel Pecabon", precio: 99, categoria: "salados", desc: "El Roll clasico pero con un toque mas dulce", img: "🥐" },
+            { id: 3, nombre: "Chocobon", precio: 99, categoria: "salados", desc: "Un roll con sabor mas Chocolatoso", img: "🍫" },
+            { id: 4, nombre: "MiniBon Classic", precio: 65, categoria: "salados", desc: "Roll Clasico", img: "🍞" },
+            { id: 5, nombre: "MiniBon Caramel Pecabon", precio: 69, categoria: "salados", desc: "El Roll clasico pero con un toque mas dulce", img: "🥐" },
+            { id: 6, nombre: "MiniChocobon", precio: 65, categoria: "salados", desc: "Un roll con sabor mas Chocolatoso", img: "🍫" },
+            
+            // Dulces
+            { id: 7, nombre: "Pastel de Chocolate", precio: 80, categoria: "dulces", desc: "Triple chocolate con ganache oscura.", img: "🍰" },
+            { id: 8, nombre: "Cheesecake de Frutos", precio: 85, categoria: "dulces", desc: "Queso crema suave con mermelada de frutos rojos.", img: "🧀" },
+            { id: 9, nombre: "Crepa de Cajeta", precio: 70, categoria: "dulces", desc: "Rellena de cajeta artesanal y nuez.", img: "🥞" },
+
+            // Bebidas
+            { id: 10, nombre: "Café Americano", precio: 45, categoria: "bebidas", desc: "Mezcla de la casa, tostado medio.", img: "☕" },
+            { id: 11, nombre: "Cappuccino Vainilla", precio: 60, categoria: "bebidas", desc: "Espuma cremosa con un toque de vainilla.", img: "🥛" },
+            { id: 12, nombre: "Limonada Mineral", precio: 40, categoria: "bebidas", desc: "Refrescante con menta y jengibre.", img: "🍹" }
+        ];
+
+        let carrito = [];
+
+        // --- FUNCIONES PARA RENDERIZAR MENÚ ---
+        const menuGrid = document.getElementById('menu-grid');
+
+        function renderMenu(filtro) {
+            menuGrid.innerHTML = ''; // Limpiar contenido
+            
+            const itemsFiltrados = filtro === 'todos' 
+                ? productos 
+                : productos.filter(prod => prod.categoria === filtro);
+
+            itemsFiltrados.forEach(prod => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <div class="card-img">${prod.img}</div>
+                    <div class="card-body">
+                        <h3 class="card-title">${prod.nombre}</h3>
+                        <p class="card-desc">${prod.desc}</p>
+                        <div class="card-footer">
+                            <span class="price">$${prod.precio}</span>
+                            <button class="add-btn" onclick="agregarAlCarrito(${prod.id})">Agregar +</button>
+                        </div>
+                    </div>
+                `;
+                menuGrid.appendChild(card);
+            });
+
+            // Actualizar estilo de botones
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if(btn.textContent.toLowerCase().includes(filtro) || (filtro === 'todos' && btn.textContent === 'Todos')) {
+                    btn.classList.add('active');
+                }
+            });
+        }
+
+        function filterMenu(categoria) {
+            renderMenu(categoria);
+        }
+
+        // --- LÓGICA DEL CARRITO ---
+        function agregarAlCarrito(id) {
+            const producto = productos.find(p => p.id === id);
+            carrito.push(producto);
+            actualizarCarritoUI();
+            
+            // Abrir el carrito automáticamente al agregar
+            const cartItems = document.getElementById('cart-items-container');
+            if(!cartItems.classList.contains('open')) {
+                cartItems.classList.add('open');
+            }
+        }
+
+        function eliminarDelCarrito(index) {
+            carrito.splice(index, 1);
+            actualizarCarritoUI();
+        }
+
+        function actualizarCarritoUI() {
+            const container = document.getElementById('cart-items-container');
+            const contador = document.getElementById('cart-count');
+            const totalElem = document.getElementById('total-price');
+            
+            contador.innerText = `(${carrito.length})`;
+            
+            // Calcular total
+            const total = carrito.reduce((sum, item) => sum + item.precio, 0);
+            totalElem.innerText = `$${total.toFixed(2)}`;
+
+            // Renderizar lista
+            if (carrito.length === 0) {
+                container.innerHTML = '<p style="text-align:center; color:#888;">El carrito está vacío</p>';
+            } else {
+                container.innerHTML = '';
+                carrito.forEach((item, index) => {
+                    const div = document.createElement('div');
+                    div.className = 'cart-item';
+                    div.innerHTML = `
+                        <span>${item.nombre}</span>
+                        <span>$${item.precio} <span class="delete-item" onclick="eliminarDelCarrito(${index})">×</span></span>
+                    `;
+                    container.appendChild(div);
+                });
+            }
+        }
+
+        function toggleCart() {
+            const cartItems = document.getElementById('cart-items-container');
+            cartItems.classList.toggle('open');
+        }
+
+        function checkout() {
+            if (carrito.length === 0) {
+                alert("Tu carrito está vacío.");
+                return;
+            }
+            
+            // Generar mensaje para WhatsApp
+            let mensaje = "Hola, me gustaría ordenar:\n";
+            let total = 0;
+            carrito.forEach(item => {
+                mensaje += `- ${item.nombre} ($${item.precio})\n`;
+                total += item.precio;
+            });
+            mensaje += `\nTotal: $${total}`;
+            
+            // Opción 1: Alerta simple (puedes borrar esto y usar la opción 2)
+            alert(`Orden generada con éxito!\n\n${mensaje}`);
+            
+            // Opción 2: Redirigir a WhatsApp (Descomenta la línea de abajo para usarla)
+            // window.open(`https://wa.me/5211234567890?text=${encodeURIComponent(mensaje)}`, '_blank');
+            
+            // Limpiar carrito
+            carrito = [];
+            actualizarCarritoUI();
+            toggleCart(); // Cerrar carrito
+        }
+
+        // Inicializar
+        renderMenu('todos');
+    </script>
+</body>
+</html>
